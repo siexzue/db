@@ -76,6 +76,10 @@ class libraryDB:
             'unread': total - read,
             'avg_year': round(avg_year, 2)
         }
+
+    def search_by_genre(self, genre):
+        self.cursor.execute('SELECT title, author, year FROM books WHERE genre LIKE ?', (f'%{genre}%',))
+        return self.cursor.fetchall()
     
     def close(self):
         self.conn.close()
@@ -95,9 +99,10 @@ def main():
         print("5. Удалить книгу")
         print("6. Поиск по автору")
         print("7. Статистика")
-        print("8. Выход")
+        print("8. Поиск по жанру")
+        print("9. Выход")
 
-        choice = input("\nВыбери действие (1-8): ")
+        choice = input("\nВыбери действие (1-9): ")
 
         if choice == '1':
             title = input("Введите название книги: ")
@@ -154,12 +159,8 @@ def main():
             author = input("Введите автора: ")
             books = db.search_by_author(author)
             if not books:
-                print(f"📭 Книги автора '{author}' не найдены")
-            else:
-                print(f"\n📚 Книги автора {author}:")
-                for book in books:
-                    print(f"  - {book[0]} ({book[1]})")
-
+                print("Книги автора не найдены")
+             
         elif choice == '7':
             stats = db.get_stats()
             print("\n📊 СТАТИСТИКА")
@@ -169,6 +170,16 @@ def main():
             print(f"  Средний год издания: {stats['avg_year']}")
 
         elif choice == '8':
+            genre = input("Введите жанр: ")
+            books = db.search_by_genre(genre)
+            if not books:
+                print(f"📭 Книги жанра '{genre}' не найдены")
+            else:
+                print(f"\n📚 Книги жанра '{genre}':")
+                for title, author, year in books:
+                    print(f"  - {title} - {author} ({year})")
+
+        elif choice == '9':
             db.close()
             print("👋 До свидания!")
             break
